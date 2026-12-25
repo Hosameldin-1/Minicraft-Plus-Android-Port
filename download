@@ -1,0 +1,8 @@
+# build output and caches
+work/
+out/
+# signing keys: never commit these
+keys/
+*.jks
+*.keystore
+*.class

@@ -2,6 +2,9 @@
 
 Port builds are numbered by Android `versionCode`; the game version (upstream snapshot) is `2.3.0-infdev3`.
 
+## Build 9
+- **Fixed (upstream bug):** boats were never used up when placed, so one boat could be placed endlessly in survival. Placing a boat now removes one from the stack (creative mode is unchanged).
+
 ## Build 8
 - **Fixed:** sound effects arriving late and then playing in a burst. The audio output now runs as a continuous low-latency stream (silence between sounds, small buffers, Android low-latency mode, audio-priority thread); it pauses when the app is in the background or sound is off.
 - **Fixed:** the whole game freezing during autosave. The world is snapshotted on the game thread (~80 ms) and written by a background thread; no per-file loading-bar frames; files are written to a temporary name and renamed so an interrupted save cannot corrupt a world.

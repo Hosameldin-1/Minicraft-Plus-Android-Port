@@ -117,6 +117,7 @@ Android turned up more. Highlights (full write-ups with causes, fixes and how ea
 | Sounds late, then played in a burst | audio stream ran dry between sounds | continuous low-latency stream |
 | Crash at start-up (several different ones) | Android cannot run Java lambdas or some call styles the desktop JVM accepts | converted at build time, with automatic checks |
 | Saplings grew in ~12 s | same tile-update bug as the trees | ~1.5 min, like the original game |
+| One boat could be placed infinitely | the boat item never subtracted itself from the stack | each placed boat is used up |
 
 ## How it works
 
