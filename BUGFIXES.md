@@ -115,5 +115,24 @@ always wins over the app's. The reference implementation is fetched at build tim
 |---|---|
 | Multiplayer removed; "Multiplayer" shows a notice | needs libraries/network not used in this port; not reachable from the menus in this snapshot anyway |
 | Update check removed (no "could not check for updates" message) | the APK is updated by installing a new one; the app makes no network connections |
+| Hold-to-repeat in menus (crafting, chests, lists) | a tap per action was too slow on a touch screen; see below |
 | Refresh rate capped at 60 | game logic ticks at 60/s, more frames only cost battery |
 | App is landscape-only | the game's UI is designed for a wide screen |
+
+### Hold-to-repeat in menus (build 10)
+The game only produced one click for a held key in menus (apart from a quirk where tapping the same key four or more times in a
+row made it fire on **every tick**, 60 times a second, which is what makes over-crafting easy). `InputHandler` now handles menus
+like this:
+
+| | |
+|---|---|
+| Keys | `UP DOWN LEFT RIGHT` and `ENTER SPACE C` (cursor and select/attack) only. Escape, menu, craft, drop etc. never repeat. |
+| First press | acts immediately |
+| Initial pause | 0.5 s: a slightly long press is still a single press |
+| Speed | 6 repeats/second for the first 8 repeats, then 10/second (`HOLD_DELAY_TICKS`, `SLOW_REPEAT_TICKS`, `SLOW_REPEATS`, `FAST_REPEAT_TICKS` in the patch in `scripts/prepare.py`) |
+| Release | stops immediately |
+| Menu changes | when the menu changes (or opens while the key is held) the key must be pressed again, so holding Enter on "Play" cannot chain through several menus |
+| Gameplay | unchanged |
+
+`tests/HoldRepeatTest` (crafting screen): 0.12 s tap = 1 craft, 0.45 s press = 1, 0.65 s press = 2, 3 s hold = 22, nothing after release,
+and a 1.5 s hold of Enter opens exactly one new menu.

@@ -1,8 +1,8 @@
 #!/bin/bash
-# Regression tests. Run ./build.sh first.   Usage: tests/run_all.sh [quick|full|tree|torch|audio|save|stall|boat|grow ...]
+# Regression tests. Run ./build.sh first.   Usage: tests/run_all.sh [quick|full|tree|torch|audio|save|stall|boat|hold|grow ...]
 #   quick (~1 min):  PNG decoder, control layouts, asset extraction, touch-driven playthrough   (default)
 #   full  (~10 min): quick + tree punching, torch light, audio latency, autosave, sapling growth
-#   or name individual groups: tree torch audio save stall boat grow
+#   or name individual groups: tree torch audio save stall boat hold grow
 # The game runs headlessly on a desktop JVM using exactly the classes that go into the APK (after lambda conversion).
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -38,6 +38,7 @@ fi
   has save  && { mkdir -p $T/out/save;  run save SaveTest $T/out/save $RES;     check "Background autosave writes the same files as a normal save (only live-changing data may differ)" $T/out/save.txt "differing files: [0-2];.*leftover \.tmp files: 0" ; }
   has stall && { mkdir -p $T/out/stall; run stall AutosaveStallTest $T/out/stall $RES; check "Autosave never stalls the game for more than 250 ms" $T/out/stall.txt "GAME TICKS around autosave: ([0-9]{1,2}|1[0-9]{2}|2[0-4][0-9]) ms" ; }
   has boat  && { mkdir -p $T/out/boat;  run boat BoatTest $T/out/boat $RES;     check "Placing a boat uses up one boat from the stack" $T/out/boat.txt "RESULT: PASS" ; }
+  has hold  && { mkdir -p $T/out/hold;  run hold HoldRepeatTest $T/out/hold $RES; check "Holding a key in menus repeats after a pause, stops on release" $T/out/hold.txt "RESULT: PASS" ; }
   has grow  && { mkdir -p $T/out/grow;  run grow GrowTest $T/out/grow $RES;     check "Saplings grow in about 1.5 minutes (median 70-120 s)" $T/out/grow.txt "median (7[0-9]|8[0-9]|9[0-9]|1[01][0-9])," ; }
 echo; echo "result: $PASS passed, $FAIL failed   (details in $T/out/)"
 [ $FAIL -eq 0 ]

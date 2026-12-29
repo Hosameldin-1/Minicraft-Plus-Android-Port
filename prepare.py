@@ -238,6 +238,62 @@ p = 'minicraft/item/EntitySummonItem.java'; s = rd(p)
 s = sub1(s, 'player.y + 12 * attackDir.getY());\n\t\treturn true;', 'player.y + 12 * attackDir.getY());\n\t\treturn interactOn(true); // use up one from the stack (not in creative mode)')
 wr(p, s)
 
+# Hold-to-repeat in menus (crafting, chest transfers, scrolling...): a held cursor/action key repeats after an initial pause,
+# slowly at first and then a bit faster. Outside menus (gameplay) key handling is unchanged.
+p = 'minicraft/core/io/InputHandler.java'; s = rd(p)
+s = sub1(s, '\tprivate static class PhysicalKey extends Key {', '''\t// Keys that repeat while held inside menus. (Escape, menu, craft, drop... deliberately do not.)
+	private static final java.util.Set<String> MENU_REPEAT_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
+		"UP", "DOWN", "LEFT", "RIGHT", "ENTER", "SPACE", "C"));
+	/** Game ticks (60 per second) a key must be held before it starts repeating, so a slightly long press is still one press. */
+	private static final int HOLD_DELAY_TICKS = 30;       // 0.5 s
+	private static final int SLOW_REPEAT_TICKS = 10;      // 6 repeats per second at first, so you can stop at the right amount...
+	private static final int SLOW_REPEATS = 8;
+	private static final int FAST_REPEAT_TICKS = 6;       // ...then 10 per second for long holds
+
+	private static class PhysicalKey extends Key {''')
+s = sub1(s, '\t\tprivate boolean sticky;\n', '''\t\tprivate boolean sticky;
+
+		// Hold-to-repeat in menus.
+		protected boolean menuRepeat;
+		private int heldTicks, repeats, sinceRepeat;
+		private boolean armed = true;
+		private Object lastDisplay;
+		private boolean wasInMenu;
+
+		/** @return true if this tick was handled by the menu hold-to-repeat logic. */
+		private boolean tickMenuHold() {
+			Object display = minicraft.core.Game.getDisplay();
+			boolean inMenu = display != null;
+			if (!inMenu) { wasInMenu = false; lastDisplay = null; return false; }
+			if (!wasInMenu || display != lastDisplay) { // entered a menu, or the menu changed: a held key must be pressed again
+				wasInMenu = true;
+				lastDisplay = display;
+				heldTicks = repeats = sinceRepeat = 0;
+				armed = !down;
+			}
+			if (absorbs < presses) { // a fresh press: one click per tick, never the fast "sticky" repeat
+				absorbs++;
+				if (presses - absorbs > 3) absorbs = presses - 3;
+				clicked = true; sticky = false; armed = true;
+				heldTicks = repeats = sinceRepeat = 0;
+				return true;
+			}
+			presses = 0; absorbs = 0; sticky = false; clicked = false;
+			if (!down) { heldTicks = repeats = sinceRepeat = 0; armed = true; return true; }
+			if (!armed) return true;
+			heldTicks++;
+			if (heldTicks >= HOLD_DELAY_TICKS) {
+				sinceRepeat++;
+				int interval = repeats < SLOW_REPEATS ? SLOW_REPEAT_TICKS : FAST_REPEAT_TICKS;
+				if (repeats == 0 || sinceRepeat >= interval) { clicked = true; repeats++; sinceRepeat = 0; }
+			}
+			return true;
+		}
+''')
+s = sub1(s, '\t\tpublic void tick() {\n\t\t\tif (absorbs < presses) {', '\t\tpublic void tick() {\n\t\t\tif (menuRepeat && tickMenuHold()) return;\n\t\t\tif (absorbs < presses) {')
+s = sub1(s, 'PhysicalKey key = new PhysicalKey(); // Make new key\n', 'PhysicalKey key = new PhysicalKey(); // Make new key\n\t\t\t\t\tkey.menuRepeat = MENU_REPEAT_KEYS.contains(s.toUpperCase());\n')
+wr(p, s)
+
 # World creation: pre-fill a unique name so touch users can create a world without typing
 p = 'minicraft/screen/WorldGenDisplay.java'; s = rd(p)
 s = sub1(s, 'WorldSelectDisplay.getWorldNames(), "", true);', 'WorldSelectDisplay.getWorldNames(), java.util.stream.IntStream.iterate(1, i -> i + 1).mapToObj(i -> "World " + i).filter(n -> !WorldSelectDisplay.getWorldNames().contains(n)).findFirst().get(), true);')

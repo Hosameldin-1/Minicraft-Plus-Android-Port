@@ -9,7 +9,7 @@ There is no Android emulator in the build environment, so the tests run the **re
 ./build.sh
 tests/run_all.sh            # quick, ~1 minute (default)
 tests/run_all.sh full       # everything, ~10 minutes
-tests/run_all.sh tree torch # individual groups: tree torch audio save stall boat grow
+tests/run_all.sh tree torch # individual groups: tree torch audio save stall boat hold grow
 ```
 Output goes to `work/tests/out/` (including screenshots).
 
@@ -25,6 +25,7 @@ Output goes to `work/tests/out/` (including screenshots).
 | `save` | `SaveTest` | a background autosave produces the same file set as a normal save, with no leftover `.tmp` files |
 | `stall` | `AutosaveStallTest` | the longest pause between game ticks around a real autosave stays under 250 ms |
 | `boat` | `BoatTest` | placing boats with the Attack button uses up one boat per boat placed |
+| `hold` | `HoldRepeatTest` | in the crafting menu: tap = 1 craft, 0.45 s press = 1, 0.65 s press = 2, 3 s hold ≈ 22, none after release; holding Enter opens one menu only |
 | `grow` | `GrowTest` | 40 saplings grow with a median of 70–120 game-seconds |
 
 ## What the tests cannot prove

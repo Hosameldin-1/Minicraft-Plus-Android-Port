@@ -36,6 +36,7 @@ like the desktop game and can follow upstream updates.
 - **Gamepad and keyboard support**: Bluetooth/USB controllers and hardware keyboards work, and the touch controls hide
 - **Fills your screen**: the game picks an internal resolution that matches your screen's shape at whole-pixel scale: sharp, no
   black bars
+- **Hold to repeat in menus**: craft or transfer many items by holding the button
 - **Smooth autosave**: saves happen in the background instead of freezing the game
 - **Low-latency sound**: menu and game sounds play immediately
 - **Auto-save on exit**: leaving the app quick-saves your world and opens the pause menu
@@ -85,6 +86,8 @@ key (APKs from the same release series are). **Uninstalling deletes your worlds*
 | **ABC** | | opens the phone keyboard for typing | |
 
 The Android back button works like **BACK**.
+In menus, **hold** ATTACK or the D-pad to repeat (after half a second, then 6 then 10 times a second), for example to craft many items,
+move a stack to a chest or scroll a long list. A slightly long press is still a single press.
 To turn toward something that blocks you (a tree, say), hold the D-pad toward it for a moment before attacking.
 
 ### Gamepad / keyboard
@@ -117,6 +120,7 @@ Android turned up more. Highlights (full write-ups with causes, fixes and how ea
 | Sounds late, then played in a burst | audio stream ran dry between sounds | continuous low-latency stream |
 | Crash at start-up (several different ones) | Android cannot run Java lambdas or some call styles the desktop JVM accepts | converted at build time, with automatic checks |
 | Saplings grew in ~12 s | same tile-update bug as the trees | ~1.5 min, like the original game |
+| Crafting/transferring many items needed a tap each | menus did not repeat held keys | hold to repeat, with a pause and a controlled speed |
 | One boat could be placed infinitely | the boat item never subtracted itself from the stack | each placed boat is used up |
 
 ## How it works

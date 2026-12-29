@@ -2,6 +2,9 @@
 
 Port builds are numbered by Android `versionCode`; the game version (upstream snapshot) is `2.3.0-infdev3`.
 
+## Build 10
+- **New:** hold-to-repeat in menus. Holding the select/attack key or the D-pad (arrow keys) in a menu repeats it, so crafting many items, moving items to a chest, or scrolling a long list no longer needs a tap per action. A held key waits half a second before repeating (so a slightly long press is still one press), repeats 6 times a second at first and then 10 times a second, stops the moment you let go, and never repeats Escape/Menu/Craft. Holding a key through a menu change (e.g. on "Play") does not carry over into the next menu. Gameplay input is unchanged.
+
 ## Build 9
 - **Fixed (upstream bug):** boats were never used up when placed, so one boat could be placed endlessly in survival. Placing a boat now removes one from the stack (creative mode is unchanged).
 
